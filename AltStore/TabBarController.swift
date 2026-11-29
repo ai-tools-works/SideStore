@@ -49,8 +49,11 @@ final class TabBarController: UITabBarController
         let sourcesNavigationController = self.viewControllers![Tab.sources.rawValue] as! UINavigationController
         self.sourcesViewController = sourcesNavigationController.viewControllers.first as? SourcesViewController
         
-        // 新增“新功能”页，放在最后，旧页面顺序不变
-        let newFeaturesController = UIHostingController(rootView: NewFeaturesView())
+        // 新增“新功能”页，放在最后，旧页面顺序不变；按钮里“打开账号设置”会切到 Settings tab
+        let newFeaturesView = NewFeaturesView(onOpenSettings: { [weak self] in
+            self?.selectedIndex = Tab.settings.rawValue
+        })
+        let newFeaturesController = UIHostingController(rootView: newFeaturesView)
         newFeaturesController.tabBarItem = UITabBarItem(title: "新功能",
                                                         image: UIImage(systemName: "sparkles"),
                                                         tag: 99)
