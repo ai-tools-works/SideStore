@@ -70,7 +70,7 @@ struct NewFeaturesView: View
                     {
                         Text("隧道地址")
                         Spacer()
-                        Text("10.7.0.1").foregroundColor(.secondary).monospaced()
+                        Text("10.7.0.1").foregroundColor(.secondary)
                     }
                 }
 
