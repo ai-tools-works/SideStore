@@ -7,6 +7,7 @@
 //
 
 @preconcurrency import UIKit
+import SwiftUI
 
 extension TabBarController
 {
@@ -47,6 +48,13 @@ final class TabBarController: UITabBarController
         
         let sourcesNavigationController = self.viewControllers![Tab.sources.rawValue] as! UINavigationController
         self.sourcesViewController = sourcesNavigationController.viewControllers.first as? SourcesViewController
+        
+        // 新增“新功能”页，放在最后，旧页面顺序不变
+        let newFeaturesController = UIHostingController(rootView: NewFeaturesView())
+        newFeaturesController.tabBarItem = UITabBarItem(title: "新功能",
+                                                        image: UIImage(systemName: "sparkles"),
+                                                        tag: 99)
+        self.viewControllers?.append(newFeaturesController)
     }
     
     override func viewDidAppear(_ animated: Bool)
