@@ -15,6 +15,8 @@ struct NewFeaturesView: View
     @State private var pairingReady: Bool = false
     @State private var logText: String = "等待操作…"
 
+    private var loginButtonTitle: String { isSignedIn ? "退出登录" : "一键登录" }
+
     var body: some View
     {
         NavigationView
@@ -41,12 +43,13 @@ struct NewFeaturesView: View
                         }
                     }
 
-                    Button(isSignedIn ? "退出登录" : "一键登录")
-                    {
+                    Button(action: {
                         // TODO: 换成自己的登录逻辑（本地 anisette + 配对文件）
                         isSignedIn.toggle()
                         accountName = isSignedIn ? "已登录的账号" : "未登录"
                         logText = isSignedIn ? "登录成功（示例）" : "已退出（示例）"
+                    }) {
+                        Text(loginButtonTitle)
                     }
                 }
 
@@ -79,17 +82,19 @@ struct NewFeaturesView: View
                             .foregroundColor(pairingReady ? .green : .orange)
                     }
 
-                    Button("导入配对文件")
-                    {
+                    Button(action: {
                         // TODO: 打开文件选择器，把文件拷进固定目录
                         pairingReady = true
                         logText = "配对文件已导入（示例）"
+                    }) {
+                        Text("导入配对文件")
                     }
 
-                    Button("重新检查")
-                    {
+                    Button(action: {
                         // TODO: 读固定目录里的文件并校验
                         logText = pairingReady ? "校验通过（示例）" : "没找到文件（示例）"
+                    }) {
+                        Text("重新检查")
                     }
                 }
 
@@ -99,9 +104,10 @@ struct NewFeaturesView: View
                         .font(.footnote)
                         .foregroundColor(.secondary)
 
-                    Button("复制日志")
-                    {
+                    Button(action: {
                         UIPasteboard.general.string = logText
+                    }) {
+                        Text("复制日志")
                     }
                 }
             }
