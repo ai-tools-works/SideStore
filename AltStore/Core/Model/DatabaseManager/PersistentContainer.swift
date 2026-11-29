@@ -51,11 +51,6 @@ public enum DatabaseError: LocalizedError, CustomNSError, Sendable, Equatable {
 
 open class PersistentContainer: NSPersistentContainer, @unchecked Sendable {
     open var isMigrationRequired: Bool {
-        #if !os(tvOS)
-        guard FileManager.default.altstoreSharedDirectory != nil else {
-            return false
-        }
-        #endif
         for description in self.persistentStoreDescriptions {
             guard let url = description.url,
                   let metadata = try? NSPersistentStoreCoordinator.metadataForPersistentStore(ofType: description.type, at: url, options: description.options) else {
@@ -79,7 +74,11 @@ open class PersistentContainer: NSPersistentContainer, @unchecked Sendable {
         return FileManager.default.cachesDirectory
         #else
         guard let sharedDirectoryURL = FileManager.default.altstoreSharedDirectory else {
-            return FileManager.default.temporaryDirectory.appendingPathComponent("MissingAppGroupContainer")
+            // 自签名（描述文件不含 SideStore 的 App Group）时回退到沙盒 Application Support，
+            // 否则会报 App Group Container Inaccessible，并导致 CoreData 一个 store 都挂不上。
+            let fallbackURL = FileManager.default.applicationSupportDirectory.appendingPathComponent("Database", isDirectory: true)
+            try? FileManager.default.createDirectory(at: fallbackURL, withIntermediateDirectories: true, attributes: nil)
+            return fallbackURL
         }
         
         let databaseDirectoryURL = sharedDirectoryURL.appendingPathComponent("Database")
@@ -110,14 +109,6 @@ open class PersistentContainer: NSPersistentContainer, @unchecked Sendable {
     }
     
     open func loadPersistentStores() async throws {
-        #if !os(tvOS)
-        guard FileManager.default.altstoreSharedDirectory != nil else {
-            throw DatabaseError.missingAppGroup(
-                reason: NSLocalizedString("Unable to access the shared App Group container. Refusing to create or use a private sandbox fallback database.", comment: "")
-            )
-        }
-        #endif
-
         for description in self.persistentStoreDescriptions {
             guard let url = description.url,
                   let metadata = try? NSPersistentStoreCoordinator.metadataForPersistentStore(ofType: description.type, at: url, options: description.options) else {
