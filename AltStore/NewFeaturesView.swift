@@ -54,7 +54,7 @@ struct NewFeaturesView: View
                         }
                     }
 
-                    Button("打开账号设置") {
+                    SwiftUI.Button("打开账号设置") {
                         onOpenSettings()
                     }
                 }
